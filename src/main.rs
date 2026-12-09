@@ -228,12 +228,16 @@ fn main() {
 
     // 托盘（main 线程）
     let menu = Menu::new();
-    let mi_status = MenuItem::new("状态：运行中", false, None);
+    let mi_status = MenuItem::new(
+        if core::is_paused() { "状态：暂停" } else { "状态：运行中" },
+        false,
+        None,
+    );
     let mi_open = MenuItem::new("打开 Outlook", true, None);
     let mi_pause = MenuItem::new("暂停守护", true, None);
     let mi_cfg = MenuItem::new("打开配置文件", true, None);
     let mi_dir = MenuItem::new("打开数据目录", true, None);
-    let mi_autoopen = CheckMenuItem::new("拦截时自动打开 Outlook", true, cfg.auto_open_outlook, None);
+    let mi_autoopen = CheckMenuItem::new("启动时自动打开 Outlook", true, cfg.auto_open_outlook, None);
     let auto_on = winutil::autostart_enabled();
     let mi_auto = CheckMenuItem::new("开机自启", true, auto_on, None);
     let mi_quit = MenuItem::new("退出", true, None);
@@ -312,6 +316,7 @@ fn main() {
             } else if ev.id == pause_id {
                 let p = core::toggle_paused();
                 let _ = mi_pause.set_text(if p { "恢复守护" } else { "暂停守护" });
+                let _ = mi_status.set_text(if p { "状态：暂停" } else { "状态：运行中" });
                 log::log(&format!("menu: pause={}", p));
                 if !p && cfg.auto_open_outlook {
                     std::thread::spawn(do_open_outlook);
