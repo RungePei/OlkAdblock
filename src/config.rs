@@ -20,6 +20,9 @@ pub struct Config {
     pub use_etw: bool,
     pub autostart: bool,
     pub paused: bool,
+    /// 启动/恢复拦截时，是否提示用户启动或重启 Outlook。
+    #[serde(rename = "promptStartOutlook", default = "default_true")]
+    pub prompt_start_outlook: bool,
     #[serde(rename = "logLevel")]
     pub log_level: String,
     #[serde(rename = "hideTexts")]
@@ -67,6 +70,7 @@ impl Default for Config {
             use_etw: true,
             autostart: false,
             paused: false,
+            prompt_start_outlook: true,
             log_level: "info".to_string(),
             hide_texts: vec!["广告".to_string(), "廣告".to_string()],
             block_ads: true,

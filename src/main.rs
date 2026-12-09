@@ -111,6 +111,39 @@ fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
+#[link(name = "user32")]
+extern "system" {
+    fn MessageBoxW(hwnd: *mut c_void, text: *const u16, caption: *const u16, utype: u32) -> i32;
+}
+
+const MB_YESNO: u32 = 0x4;
+const MB_ICONQUESTION: u32 = 0x20;
+const MB_SETFOREGROUND: u32 = 0x10000;
+const IDYES: i32 = 6;
+
+/// 询问用户是否现在启动/重启 Outlook 以启用广告拦截。
+fn ask_start_outlook() -> bool {
+    let text = wide("是否现在启动（或重启）Outlook 并启用广告拦截？\n\n若 Outlook 已在运行，会被重启以接管广告过滤。");
+    let cap = wide("OlkAdblock");
+    unsafe {
+        MessageBoxW(
+            ptr::null_mut(),
+            text.as_ptr(),
+            cap.as_ptr(),
+            MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND,
+        ) == IDYES
+    }
+}
+
+/// 启动 Outlook；若已在运行则请求重启（以抢注入窗口）。
+fn do_open_outlook() {
+    if procs::find_all_olk().is_empty() {
+        core::open_outlook_prearmed();
+    } else {
+        core::request_restart();
+    }
+}
+
 fn make_icon() -> Icon {
     Icon::from_rgba(
         icon_rgba::ICON_RGBA.to_vec(),
@@ -255,6 +288,11 @@ fn main() {
     };
     log::log("tray created");
 
+    // 交互式启动：询问是否启动/重启 Outlook（自启/安装器模式跳过）
+    if !open_outlook && !autostart && cfg.prompt_start_outlook && ask_start_outlook() {
+        std::thread::spawn(do_open_outlook);
+    }
+
     let open_id = mi_open.id().clone();
     let pause_id = mi_pause.id().clone();
     let cfg_id = mi_cfg.id().clone();
@@ -300,6 +338,9 @@ fn main() {
                 let p = core::toggle_paused();
                 let _ = mi_pause.set_text(if p { "恢复守护" } else { "暂停守护" });
                 log::log(&format!("menu: pause={}", p));
+                if !p && cfg.prompt_start_outlook && ask_start_outlook() {
+                    std::thread::spawn(do_open_outlook);
+                }
             } else if ev.id == auto_id {
                 let now_on = !winutil::autostart_enabled();
                 let ok = winutil::set_autostart(now_on);

@@ -22,6 +22,7 @@
 | 系统托盘 | 状态、打开 Outlook、暂停守护、打开配置文件、打开数据目录、开机自启、退出 |
 | 热更新隐藏脚本 | 数据目录下的 `hide_script.js` 会覆盖内嵌版本，改完无需重编译 |
 | 开机自启（可选） | 默认关闭；托盘一键开关，写入 `HKCU\...\Run` |
+| 启动即询问 Outlook | 启动或从暂停恢复拦截时，弹窗询问是否启动/重启 Outlook（可在配置关闭） |
 
 ---
 
@@ -42,6 +43,7 @@
 ## 🚀 使用
 
 - 双击 `OlkAdblock.exe` 启动（**会弹 UAC，需点「是」**，因为 ETW 需要管理员权限），右下角托盘出现图标。
+- 启动后会弹窗询问**是否现在启动（或重启）Outlook 并启用拦截**：选「是」则自动打开 Outlook（若已在运行则重启以接管广告过滤）；选「否」则仅驻留托盘，稍后可在托盘「打开 Outlook」手动触发。该提示也可在 `config.json` 中用 `promptStartOutlook: false` 关闭。
 - 托盘菜单：
   - 状态：运行中（不可点）
   - 打开 Outlook
@@ -67,6 +69,7 @@
 | `extraBrowserArgs` | `""` | 追加给 WebView2 的命令行参数 |
 | `useEtw` | `true` | 保留字段（本版本固定 ETW，需管理员） |
 | `autoRestartLateStart` | `true` | 晚启动时是否自动重启 olk 抢注入窗口 |
+| `promptStartOutlook` | `true` | 启动 / 从暂停恢复拦截时，是否弹窗询问启动或重启 Outlook |
 | `autostart` / `paused` | `false` | 自启 / 暂停状态 |
 | `hideTexts` | `["广告","廣告"]` | 识别广告行的标签文本 |
 | `blockAds` | `true` | 是否启用网络层广告域名拦截 |
