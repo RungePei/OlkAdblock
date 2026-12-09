@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust (stable + windows-gnu target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+
+      - name: Install MinGW / 7-Zip / tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 p7zip-full zip curl file
+
+      - name: Build (OlkAdblock.exe + olk_hook.dll)
+        run: bash build/build_ci.sh
+
+      - name: Build installer (SFX Setup.exe)
+        run: bash build/build_installer.sh
+
+      - name: Verify artifacts
+        run: |
+          ls -l dist
+          file dist/OlkAdblock.exe dist/olk_hook.dll dist/OlkAdblock-Setup-*.exe || true
+
+      - name: Package portable zip
+        run: |
+          cd dist
+          cp ../README.md .
+          cp ../installer/config.sample.json .
+          zip -r "OlkAdblock-portable-win64.zip" OlkAdblock.exe olk_hook.dll hide_script.js README.md config.sample.json
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OlkAdblock-windows
+          path: |
+            dist/OlkAdblock.exe
+            dist/olk_hook.dll
+            dist/hide_script.js
+            dist/OlkAdblock-Setup-*.exe
+            dist/OlkAdblock-portable-win64.zip
+
+      - name: Publish GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/OlkAdblock-Setup-*.exe
+            dist/OlkAdblock-portable-win64.zip
+          generate_release_notes: true

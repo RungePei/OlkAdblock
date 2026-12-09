@@ -1,0 +1,15 @@
+{
+  "debugPort": 9223,
+  "idlePollMs": 100,
+  "healthPollMs": 5000,
+  "injectTimeoutMs": 45000,
+  "extraBrowserArgs": "--no-sandbox --disable-features=msEdgeCorporateEdgeMode",
+  "autoRestartLateStart": true,
+  "useEtw": true,
+  "autostart": false,
+  "paused": false,
+  "logLevel": "info",
+  "hideTexts": ["广告", "廣告"],
+  "blockAds": true,
+  "adBlockDomains": ["arc.msn.com", "adnxs.com", "adnxs-simple.com", "3lift.com", "taboola.com", "archive-digger.com", "doubleclick.net", "amazon-adsystem.com", "criteo.com", "criteo.net", "smartadserver.com"]
+}
