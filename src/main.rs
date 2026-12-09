@@ -235,11 +235,7 @@ fn main() {
     let mi_dir = MenuItem::new("打开数据目录", true, None);
     let mi_autoopen = CheckMenuItem::new("拦截时自动打开 Outlook", true, cfg.auto_open_outlook, None);
     let auto_on = winutil::autostart_enabled();
-    let mi_auto = MenuItem::new(
-        if auto_on { "开机自启：开" } else { "开机自启：关" },
-        true,
-        None,
-    );
+    let mi_auto = CheckMenuItem::new("开机自启", true, auto_on, None);
     let mi_quit = MenuItem::new("退出", true, None);
     let _ = menu.append(&mi_status);
     let _ = menu.append(&mi_open);
@@ -330,15 +326,13 @@ fn main() {
                     std::thread::spawn(do_open_outlook);
                 }
             } else if ev.id == auto_id {
-                let now_on = !winutil::autostart_enabled();
+                let now_on = !cfg.autostart;
                 let ok = winutil::set_autostart(now_on);
-                cfg.autostart = now_on;
-                config::save(&cfg);
-                let _ = mi_auto.set_text(if ok && now_on {
-                    "开机自启：开"
-                } else {
-                    "开机自启：关"
-                });
+                if ok {
+                    cfg.autostart = now_on;
+                    let _ = mi_auto.set_checked(now_on);
+                    config::save(&cfg);
+                }
                 log::log(&format!("menu: autostart={} ok={}", now_on, ok));
             }
         }
