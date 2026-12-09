@@ -14,7 +14,7 @@ mod winutil;
 use std::ffi::c_void;
 use std::ptr;
 
-use tray_icon::menu::{Menu, MenuEvent, MenuItem};
+use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem};
 use tray_icon::{Icon, TrayIconBuilder};
 
 type HANDLE = *mut c_void;
@@ -109,30 +109,6 @@ fn ensure_console_if_stdout_mode() {
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
-}
-
-#[link(name = "user32")]
-extern "system" {
-    fn MessageBoxW(hwnd: *mut c_void, text: *const u16, caption: *const u16, utype: u32) -> i32;
-}
-
-const MB_YESNO: u32 = 0x4;
-const MB_ICONQUESTION: u32 = 0x20;
-const MB_SETFOREGROUND: u32 = 0x10000;
-const IDYES: i32 = 6;
-
-/// 询问用户是否现在启动/重启 Outlook 以启用广告拦截。
-fn ask_start_outlook() -> bool {
-    let text = wide("是否现在启动（或重启）Outlook 并启用广告拦截？\n\n若 Outlook 已在运行，会被重启以接管广告过滤。");
-    let cap = wide("OlkAdblock");
-    unsafe {
-        MessageBoxW(
-            ptr::null_mut(),
-            text.as_ptr(),
-            cap.as_ptr(),
-            MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND,
-        ) == IDYES
-    }
 }
 
 /// 启动 Outlook；若已在运行则请求重启（以抢注入窗口）。
@@ -257,6 +233,7 @@ fn main() {
     let mi_pause = MenuItem::new("暂停守护", true, None);
     let mi_cfg = MenuItem::new("打开配置文件", true, None);
     let mi_dir = MenuItem::new("打开数据目录", true, None);
+    let mi_autoopen = CheckMenuItem::new("拦截时自动打开 Outlook", true, cfg.auto_open_outlook, None);
     let auto_on = winutil::autostart_enabled();
     let mi_auto = MenuItem::new(
         if auto_on { "开机自启：开" } else { "开机自启：关" },
@@ -269,6 +246,7 @@ fn main() {
     let _ = menu.append(&mi_pause);
     let _ = menu.append(&mi_cfg);
     let _ = menu.append(&mi_dir);
+    let _ = menu.append(&mi_autoopen);
     let _ = menu.append(&mi_auto);
     let _ = menu.append(&mi_quit);
 
@@ -288,8 +266,8 @@ fn main() {
     };
     log::log("tray created");
 
-    // 交互式启动：询问是否启动/重启 Outlook（自启/安装器模式跳过）
-    if !open_outlook && !autostart && cfg.prompt_start_outlook && ask_start_outlook() {
+    // 拦截启用时自动打开/重启 Outlook（自启/安装器模式跳过）
+    if !open_outlook && !autostart && cfg.auto_open_outlook {
         std::thread::spawn(do_open_outlook);
     }
 
@@ -297,6 +275,7 @@ fn main() {
     let pause_id = mi_pause.id().clone();
     let cfg_id = mi_cfg.id().clone();
     let dir_id = mi_dir.id().clone();
+    let autoopen_id = mi_autoopen.id().clone();
     let auto_id = mi_auto.id().clone();
     let quit_id = mi_quit.id().clone();
 
@@ -338,7 +317,16 @@ fn main() {
                 let p = core::toggle_paused();
                 let _ = mi_pause.set_text(if p { "恢复守护" } else { "暂停守护" });
                 log::log(&format!("menu: pause={}", p));
-                if !p && cfg.prompt_start_outlook && ask_start_outlook() {
+                if !p && cfg.auto_open_outlook {
+                    std::thread::spawn(do_open_outlook);
+                }
+            } else if ev.id == autoopen_id {
+                let now = !cfg.auto_open_outlook;
+                let _ = mi_autoopen.set_checked(now);
+                cfg.auto_open_outlook = now;
+                config::save(&cfg);
+                log::log(&format!("menu: autoopen={}", now));
+                if now {
                     std::thread::spawn(do_open_outlook);
                 }
             } else if ev.id == auto_id {

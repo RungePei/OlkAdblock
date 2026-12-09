@@ -27,5 +27,5 @@
     "criteo.net",
     "smartadserver.com"
   ],
-  "promptStartOutlook": true
+  "autoOpenOutlook": false
 }
