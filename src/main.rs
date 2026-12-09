@@ -233,7 +233,7 @@ fn main() {
         false,
         None,
     );
-    let mi_open = MenuItem::new("打开 Outlook", true, None);
+    let mi_open = MenuItem::new("启动/重启 Outlook", true, None);
     let mi_pause = MenuItem::new("暂停守护", true, None);
     let mi_cfg = MenuItem::new("打开配置文件", true, None);
     let mi_dir = MenuItem::new("打开数据目录", true, None);
