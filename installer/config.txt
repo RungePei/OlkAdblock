@@ -1,5 +1,5 @@
 ;!@Install@!UTF-8!
-Title="OlkAdblock 0.1.0 安装程序"
+Title="OlkAdblock 0.1.1 安装程序"
 Progress="no"
 RunProgram="install.cmd"
 ;!@InstallEnd@!

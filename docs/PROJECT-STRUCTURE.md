@@ -94,6 +94,6 @@ olkadblock/
 ## 五、产物与运行时数据
 
 - 产物（`dist/`、Windows `bin/`）：`OlkAdblock.exe`、`olk_hook.dll`、`hide_script.js`。
-- 安装包（`dist/` 与 `Downloads/`）：`OlkAdblock-Setup-0.1.0.exe`。
+- 安装包（`dist/` 与 `Downloads/`）：`OlkAdblock-Setup-0.1.1.exe`。
 - 运行时数据目录：`%LOCALAPPDATA%\OlkAdblock`，含 `config.json`、`hide_script.js`（可热改）、`logs/`。
 - 安装目录：`%LOCALAPPDATA%\Programs\OlkAdblock`。

@@ -37,7 +37,7 @@ foreach ($lnk in @((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Program
 $u = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OlkAdblock'
 New-Item -Path $u -Force | Out-Null
 Set-ItemProperty $u -Name 'DisplayName' -Value 'OlkAdblock'
-Set-ItemProperty $u -Name 'DisplayVersion' -Value '0.1.0'
+Set-ItemProperty $u -Name 'DisplayVersion' -Value '0.1.1'
 Set-ItemProperty $u -Name 'Publisher' -Value 'OlkAdblock'
 Set-ItemProperty $u -Name 'DisplayIcon' -Value $exe
 Set-ItemProperty $u -Name 'InstallLocation' -Value $dest
