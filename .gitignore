@@ -1,0 +1,13 @@
+# build artifacts
+/target/
+/olkhook/target/
+/dist/
+/build/*.o
+/app.res.o
+*.o
+*.exe
+*.dll
+*.pdb
+*.ilk
+# local data
+/config.json
