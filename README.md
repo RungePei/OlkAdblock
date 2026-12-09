@@ -1,5 +1,7 @@
 # OlkAdblock
 
+[![Build](https://github.com/RungePei/OlkAdblock/actions/workflows/build.yml/badge.svg)](https://github.com/RungePei/OlkAdblock/actions/workflows/build.yml)
+
 新版 Outlook（Windows 上的 `olk.exe` / WebView2 外壳）广告与推广元素清理工具。**单进程 Rust 程序**，常驻系统托盘，自动发现 Outlook 进程、注入调试端口、在页面内隐藏广告与推广按钮，并在网络层直接拦截广告域名请求。
 
 > 只作用于 Outlook 自己的 WebView2 页面与网络请求，不修改 Outlook 程序本体；邮件数据仍走 `outlook.office.com`，收发邮件不受影响。
